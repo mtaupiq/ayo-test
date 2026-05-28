@@ -1,0 +1,653 @@
+basePath: /api
+definitions:
+  controllers.GoalInput:
+    properties:
+      minute:
+        type: integer
+      player_id:
+        type: string
+    required:
+    - minute
+    - player_id
+    type: object
+  controllers.LoginInput:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  controllers.MatchInput:
+    properties:
+      away_team_id:
+        type: string
+      home_team_id:
+        type: string
+      match_date:
+        description: YYYY-MM-DD
+        type: string
+      match_time:
+        description: HH:MM
+        type: string
+    required:
+    - away_team_id
+    - home_team_id
+    - match_date
+    - match_time
+    type: object
+  controllers.PlayerInput:
+    properties:
+      height:
+        type: number
+      jersey_number:
+        type: integer
+      name:
+        type: string
+      position:
+        $ref: '#/definitions/models.PlayerPosition'
+      team_id:
+        type: string
+      weight:
+        type: number
+    required:
+    - jersey_number
+    - name
+    - position
+    - team_id
+    type: object
+  controllers.RegisterInput:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  controllers.ReportMatchInput:
+    properties:
+      away_score:
+        type: integer
+      goals:
+        items:
+          $ref: '#/definitions/controllers.GoalInput'
+        type: array
+      home_score:
+        type: integer
+    type: object
+  controllers.TeamInput:
+    properties:
+      base_address:
+        type: string
+      base_city:
+        type: string
+      founded_year:
+        type: integer
+      logo:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  models.PlayerPosition:
+    enum:
+    - penyerang
+    - gelandang
+    - bertahan
+    - penjaga gawang
+    type: string
+    x-enum-varnames:
+    - PositionPenyerang
+    - PositionGelandang
+    - PositionBertahan
+    - PositionPenjagaGawang
+host: localhost:8080
+info:
+  contact: {}
+  description: API for managing football teams, players, matches, and generating reports.
+  title: Football Management API
+  version: "1.0"
+paths:
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Login user and get JWT token
+      parameters:
+      - description: User credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.LoginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login user
+      tags:
+      - Auth
+  /matches:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all matches
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all matches
+      tags:
+      - Matches
+    post:
+      consumes:
+      - application/json
+      description: Schedule a new match between two teams
+      parameters:
+      - description: Match info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.MatchInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new match
+      tags:
+      - Matches
+  /matches/{id}/report:
+    post:
+      consumes:
+      - application/json
+      description: Report the result of a match and its goals
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Match report info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ReportMatchInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Report match result
+      tags:
+      - Matches
+  /players:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all players, optionally filtered by team_id
+      parameters:
+      - description: Team ID
+        in: query
+        name: team_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all players
+      tags:
+      - Players
+    post:
+      consumes:
+      - application/json
+      description: Create a new player for a team
+      parameters:
+      - description: Player info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.PlayerInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new player
+      tags:
+      - Players
+  /players/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a player by UUID
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete a player
+      tags:
+      - Players
+    get:
+      consumes:
+      - application/json
+      description: Get a player by its UUID
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get a player by ID
+      tags:
+      - Players
+    put:
+      consumes:
+      - application/json
+      description: Update player info by UUID
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Player info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.PlayerInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update an existing player
+      tags:
+      - Players
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user with username and password
+      parameters:
+      - description: User credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.RegisterInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Register a new user
+      tags:
+      - Auth
+  /reports/matches:
+    get:
+      consumes:
+      - application/json
+      description: Get comprehensive reports for all finished matches
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get match reports
+      tags:
+      - Reports
+  /teams:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all football teams
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all teams
+      tags:
+      - Teams
+    post:
+      consumes:
+      - application/json
+      description: Create a new football team
+      parameters:
+      - description: Team info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.TeamInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new team
+      tags:
+      - Teams
+  /teams/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a team by UUID
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete a team
+      tags:
+      - Teams
+    get:
+      consumes:
+      - application/json
+      description: Get a team by its UUID
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get a team by ID
+      tags:
+      - Teams
+    put:
+      consumes:
+      - application/json
+      description: Update team info by UUID
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Team info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.TeamInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update an existing team
+      tags:
+      - Teams
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
